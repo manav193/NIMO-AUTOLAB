@@ -4,6 +4,14 @@
   "private": true,
   "type": "module",
   "description": "Secure college laboratory automation platform",
-  "scripts": { "test": "node --test", "typecheck": "tsc --noEmit" },
-  "devDependencies": { "typescript": "^5.8.0" }
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "tsx --test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.18",
+    "typescript": "^5.8.0"
+  }
 }

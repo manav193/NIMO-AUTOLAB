@@ -15,6 +15,7 @@ export class AgentBridge {
   isConnected(machineId:string):boolean { return this.connections.has(machineId); }
 
   accept(machineId:string,message:AgentMessage):boolean {
-    return this.isConnected(machineId) && message.machineId===machineId;
+    const targetMachineId=message.type==="HEARTBEAT"?message.machineId:message.command.machineId;
+    return this.isConnected(machineId) && targetMachineId===machineId;
   }
 }
