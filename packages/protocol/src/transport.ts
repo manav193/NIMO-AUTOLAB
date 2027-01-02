@@ -1,3 +1,4 @@
-export type AgentEventType="ENROLLMENT_REQUEST"|"HEARTBEAT"|"COMMAND_REQUEST"|"COMMAND_RESULT";
+export const AGENT_EVENT_TYPES=["ENROLLMENT_REQUEST","HEARTBEAT","COMMAND_REQUEST","COMMAND_RESULT"] as const;
+export type AgentEventType=typeof AGENT_EVENT_TYPES[number];
 export interface AgentEnvelope<T=unknown>{version:"1";messageId:string;type:AgentEventType;machineId:string;timestamp:string;payload:T;}
-export function isSupportedEnvelope(value:unknown):value is AgentEnvelope { if(!value||typeof value!=="object")return false; const v=value as Record<string,unknown>; return v.version==="1"&&typeof v.messageId==="string"&&typeof v.type==="string"&&typeof v.machineId==="string"&&typeof v.timestamp==="string"&&v.payload!==undefined; }
+export function isSupportedEnvelope(value:unknown):value is AgentEnvelope { if(!value||typeof value!=="object")return false; const v=value as Record<string,unknown>; return v.version==="1"&&typeof v.messageId==="string"&&v.messageId.length>0&&typeof v.type==="string"&&(AGENT_EVENT_TYPES as readonly string[]).includes(v.type)&&typeof v.machineId==="string"&&v.machineId.length>0&&typeof v.timestamp==="string"&&v.timestamp.length>0&&v.payload!==undefined; }

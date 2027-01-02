@@ -21,7 +21,7 @@ export function validateCommand(command: Command): string[] {
 }
 
 export function containsArbitraryCommand(value: unknown): boolean {
-  if (typeof value === "string") return /(^|\s)(powershell|pwsh|cmd(?:\.exe)?|bash|sh|shell)(\s|$)|&&|;|\|\|/.test(value);
+  if (typeof value === "string") return /(^|\s)(powershell|pwsh|cmd(?:\.exe)?|bash|sh|shell|exec|system)(\s|$)|&&|;|\|\|/i.test(value);
   if (Array.isArray(value)) return value.some(containsArbitraryCommand);
   if (value && typeof value === "object") return Object.values(value as Record<string, unknown>).some(containsArbitraryCommand);
   return false;
