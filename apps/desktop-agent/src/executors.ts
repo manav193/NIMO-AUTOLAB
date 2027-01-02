@@ -1,13 +1,34 @@
+import path from "node:path";
 import type { AgentCommand, CommandResult } from "./machine-agent.js";
 
 export interface AppRegistration { id:string; executablePath:string; }
 export interface WorkspacePolicy { allowedRoots:string[]; }
 
+function normalizeAllowedPath(rawPath:string):string|null {
+  if(!rawPath || rawPath.includes("\0")) return null;
+  const slashed=rawPath.replaceAll("\\","/");
+  if(/^[a-zA-Z]:(\/|$)/.test(slashed)){
+    const drive=slashed.slice(0,2).toLowerCase();
+    const rest=slashed.slice(2) || "/";
+    const normalizedRest=path.posix.normalize(rest).replace(/\/+$/,"") || "/";
+    return `${drive}${normalizedRest.toLowerCase()}`;
+  }
+  if(slashed.startsWith("/")){
+    const normalized=path.posix.normalize(slashed).replace(/\/+$/,"") || "/";
+    return normalized.toLowerCase();
+  }
+  return null;
+}
+
 function withinRoot(target:string, roots:string[]):boolean {
-  const normalized=target.replaceAll("\\","/").toLowerCase();
+  const normalizedTarget=normalizeAllowedPath(target);
+  if(!normalizedTarget) return false;
   return roots.some(root=>{
-    const r=root.replaceAll("\\","/").replace(/\/$/,"").toLowerCase();
-    return normalized===r || normalized.startsWith(r+"/");
+    const normalizedRoot=normalizeAllowedPath(root);
+    if(!normalizedRoot) return false;
+    if(normalizedTarget===normalizedRoot) return true;
+    const prefix=normalizedRoot.endsWith("/") ? normalizedRoot : `${normalizedRoot}/`;
+    return normalizedTarget.startsWith(prefix);
   });
 }
 

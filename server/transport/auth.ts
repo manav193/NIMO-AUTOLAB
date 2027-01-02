@@ -7,7 +7,8 @@ export function hashTransportToken(token:string):string {
 }
 
 export function verifyTransportCredential(credential:TransportCredential,token:string,now=Date.now()):boolean {
-  if(!token || new Date(credential.expiresAt).getTime()<=now) return false;
+  const expiresAtMs=new Date(credential.expiresAt).getTime();
+  if(!token || !Number.isFinite(expiresAtMs) || expiresAtMs<=now) return false;
   const expected=Buffer.from(credential.tokenHash,"hex");
   const actual=Buffer.from(hashTransportToken(token),"hex");
   return expected.length===actual.length && timingSafeEqual(expected,actual);
